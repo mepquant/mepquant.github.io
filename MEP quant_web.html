@@ -1212,8 +1212,9 @@
       font-size: 24px;
       font-weight: 800;
       color: #38bdf8;
-      line-height: 1.2;
-      overflow-x: auto;
+      line-height: 1.25;
+      word-break: break-all;
+      overflow-wrap: break-word;
     }
     .calc-grid-sci {
       display: grid;
@@ -7244,6 +7245,20 @@ function toggleAngleMode() {
 
 let isCalculated = false;
 
+function updateCalcDisplay(displayEl, text) {
+  if (!displayEl) return;
+  displayEl.textContent = text;
+  const len = String(text).length;
+
+  if (len <= 14) {
+    displayEl.style.fontSize = '24px';
+  } else if (len <= 22) {
+    displayEl.style.fontSize = '19px';
+  } else {
+    displayEl.style.fontSize = '15px';
+  }
+}
+
 function calcInput(char) {
   const display = document.getElementById('calcDisplay');
   const history = document.getElementById('calcHistory');
@@ -7251,13 +7266,13 @@ function calcInput(char) {
   if (char === 'C') {
     calcExpr = "";
     isCalculated = false;
-    if(display) display.textContent = "0";
+    updateCalcDisplay(display, "0");
     if(history) history.textContent = "";
     return;
   }
   if (char === 'DEL') {
     calcExpr = calcExpr.toString().slice(0, -1);
-    if(display) display.textContent = calcExpr === "" ? "0" : calcExpr;
+    updateCalcDisplay(display, calcExpr === "" ? "0" : calcExpr);
     return;
   }
 
@@ -7275,10 +7290,10 @@ function calcInput(char) {
 
       if(history) history.textContent = calcExpr + " =";
       calcExpr = (Math.round(res * 10000000) / 10000000).toString();
-      if(display) display.textContent = formatDec(calcExpr, 4);
+      updateCalcDisplay(display, formatDec(calcExpr, 4));
       isCalculated = true;
     } catch (err) {
-      if(display) display.textContent = "수식 오류";
+      updateCalcDisplay(display, "수식 오류");
       calcExpr = "";
       isCalculated = false;
     }
@@ -7294,7 +7309,7 @@ function calcInput(char) {
 
   if (calcExpr === "0" && char !== '.') calcExpr = "";
   calcExpr += char;
-  if(display) display.textContent = calcExpr;
+  updateCalcDisplay(display, calcExpr);
 }
 
 function calcSciFn(fn) {
@@ -7329,11 +7344,17 @@ function calcSciFn(fn) {
       res = Math.E;
     }
     calcExpr = res.toString();
-    if(display) display.textContent = formatDec(calcExpr, 4);
+    updateCalcDisplay(display, formatDec(calcExpr, 4));
   } catch (err) {
-    if(display) display.textContent = "연산 오류";
+    updateCalcDisplay(display, "연산 오류");
   }
 }
+
+
+
+
+
+
 
 function sendCalcToConverter() {
   const display = document.getElementById('calcDisplay');
